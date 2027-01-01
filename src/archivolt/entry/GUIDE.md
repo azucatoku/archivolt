@@ -6,7 +6,7 @@ this project and what is wrong is yours to judge.** They cover the core and leav
 
     kg find WORDS...        works, passages and card statements that hold the words (words, not meanings: in the language of the texts)
     kg read ID...           a passage E...#12, a statement W.../points/3, or a card W...; as many as you like
-    kg ask                  the questions on which works were held against each other, and what else can be asked
+    kg ask                  the questions on which works were held against each other, and what else can be asked; or that there is no graph
     kg ask N1 W.../points/3 what supports, goes against or narrows a statement; N2 to N8: see `kg ask`
     kg note FILE            write down one use; without a file it shows the form
     kg report WORDS...      write down one thing that is wrong or missing, at once: --at ID, --asked the question or command that showed it, --round how you went on, --wish; - reads the words from standard input
@@ -21,6 +21,8 @@ question that can be answered. **Add the ones the person did not name but would 
 ## Look into each
 
 - Two or three words in one search. With six there is hardly a passage that holds them all, and what holds only some of them is of little use: search again in other words instead of adding more.
+- Another ending of a word is not found, but for `"word*"`, in quotes, which finds them all. In a language that hangs endings on its words search so always: in Korean `처마` does not find `처마는`, `"처마*"` does.
+- The statements of the cards are in English, whatever the language of the text: search them in English, the passages in the language of the text.
 - Choose where to begin: how-to and tools, the passages and tool documents; what works and how well, the cards; where works disagree or an answer moved over time, `kg ask`.
 - What could turn the advice round gets a search for the opposite, always: ask what the line `graph:` under a statement names (N1 what bears on it, N3 the question it stands under), and
   search in words of your own where there is no such line or the answer brings nothing against it.

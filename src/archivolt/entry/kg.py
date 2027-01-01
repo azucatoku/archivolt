@@ -99,7 +99,12 @@ def age(lib, args):
 
 
 def ask(args):
+    there, none = os.path.exists(S.GRAPH), (f"there is no graph beside this library ({S.GRAPH}): nothing was judged of how its works bear on each other. "
+                                            "Nothing is broken; find and read do without it")
     if not args:
+        if not there:
+            print(none)
+            return 0
         for q, x in sorted(marks()["questions"].items(), key=lambda q: (q[1]["theme"], q[1]["question"])):
             print(f"{q}  {x['theme']}  {x['positions']} positions  {x['question']}")
         print("\nWhat can be asked (THEME: the second word of a line above)")
@@ -114,8 +119,8 @@ def ask(args):
         sys.exit(f"{name} takes {' or '.join(IDS[t] for t in A.TAKES[name])}, not {ident}: {A.ASKS[name]}")
     if what == "statement" and not library().Lib().has(ident):          # the graph has only those that it knows something of
         sys.exit(f"nothing has the id {ident}")
-    if not os.path.exists(S.GRAPH):
-        sys.exit(f"there is no graph beside this library ({S.GRAPH}): nothing was judged of how its works bear on each other. Nothing is broken; find and read do without it")
+    if not there:
+        sys.exit(none)
     return A.main([name, "--" + what, ident, *more])
 
 

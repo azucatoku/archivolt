@@ -20,7 +20,9 @@ import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 
+from cards.passages import length
 from box.box import Stop, alone, held, pages_of
 from package.start import ROOT, made, version, wanting
 
@@ -95,7 +97,7 @@ def new(a):
     print(f"{HOME} is ready: `kg find`, `kg` for the guide" if a.example else
           f"{HOME} is ready. Say in {os.path.join(STORE, 'ABOUT.md')} what it is for; then `kg add FILE --title T`, and `kg make`")
     if os.path.normcase(HOME) != os.path.normcase(os.path.expanduser(os.path.join("~", "kg"))):
-        print(f"set the variable KG_HOME to {HOME}, so that `kg` finds it")
+        print(f"set the variable KG_HOME to {HOME}, so that `kg` finds it" + ", only for as long as you try it: every `kg` looks there then" * a.example)
 
 
 # ---- add
@@ -168,7 +170,7 @@ def add(a):
                 "original": {**({"source_url": line(a.where), "captured": str(datetime.date.today())} if a.where else {}), **({"year": line(a.year)} if a.year else {})}}
         if not known:
             stem, end = os.path.splitext(os.path.basename(a.file))
-            name = f"{re.sub(r'[^A-Za-z0-9._-]+', '_', stem).strip('._-')[:60]}_{digest[:12]}"
+            name = f"{re.sub(r'[^\w.-]+', '_', unicodedata.normalize('NFC', stem)).strip('._-')[:60]}_{digest[:12]}"
             todo["text"] = f"out/texts/{'papers' if kind == 'paper' else 'tools'}/{name}_{e}.txt"              # of one original another program may read other words
             todo["original"].update(kind=kind, original=name + end.lower(), sha256=digest, how="given with kg add")
             todo["replaces"] = [x for x, y in editions.items() if y["work_id"] == w and y["status"] == "current"]
@@ -180,8 +182,8 @@ def add(a):
         S.save(BEGUN, todo)
         end_begun(S)
         title = next(x["title"] for x in S.rows("SELECT * FROM work_now") if x["work_id"] == w)
-    print(f"{w} {title}, edition {e}: " + ("was here already, and what was said of it now is written down" if known else f"taken in. Next its card (`kg card`, `kg card {w}`)") +
-          "; `kg make` puts all in use")
+    print(f"{w} {title}, edition {e}: " + ("was here already, and what was said of it now is written down" if known else f"taken in") +
+          "; `kg make` puts all in use" + ("" if known else f". A card, if it is worth one: `kg card`, `kg card {w}`"))
 
 
 def lines_of_originals():
@@ -232,12 +234,13 @@ def card(a):
     S = common()
     if not a.what:
         return print(f"{S.rules()}\n\n## 3. The form\n\nOne JSON object, `card` (JSON Schema; the other names are its parts):\n\n{form()}\n\n"
-                     "`kg card W...` prints the text with the ids of its passages. Save the card as a file, and `kg card FILE.json` checks it and puts it in.")
+                     "`kg card W...` prints the text with the ids of its passages. Save the card as a file, and `kg card FILE.json` checks it and puts it in.\n"
+                     "A text of a page or two needs no card: it is found and read whole. Never leave out a limit that the text states to make a card short enough; then rather no card.")
     if not a.what.lower().endswith(".json"):
         ps, cur, works = S.texts()
         if a.what not in cur:
             raise Stop(f"there is no work {a.what} here, and a card is a file whose name ends with .json")
-        return print(f"work {a.what}, edition {cur[a.what]}: {works[a.what]['title']}\n" + "".join(f"\n== {p['passage_id']}\n{p['text'].rstrip()}\n" for p in ps[cur[a.what]]))
+        return print(f"work {a.what}, edition {cur[a.what]}: {works[a.what]['title']}\nall statements of its card together: at most {sum(length(p['text']) for p in ps[cur[a.what]]) // 4} characters (what_it_is and one more may be longer)\n" + "".join(f"\n== {p['passage_id']}\n{p['text'].rstrip()}\n" for p in ps[cur[a.what]]))
     try:
         work = (S.load(a.what) or {}).get("work")
     except (ValueError, AttributeError) as e:

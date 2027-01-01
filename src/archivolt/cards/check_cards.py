@@ -15,7 +15,8 @@ Checks, per card:
              the statement is recorded there. ALIGNMENT: a quote that passes the first and fails the second (the
              ledger keeps indented lines apart: JSON, YAML, code, licence texts) is replaced by the passage's own
              text for the same words (same characters, the passage's line breaks and indentation); only if that
-             fails too does it fail as 'quote not exact for the ledger'.
+             fails too does it fail as 'quote not exact for the ledger'. So also a quote with a Korean word whole that its passage
+             parts at a line end, where no hyphen stands.
   numbers    every number in a statement's text stands in one of its evidence passages. The number rule:
              - a number in the statement is a run of digits, optionally with thousands groups (',' or U+202F or
                U+2009 followed by exactly three digits) and one decimal part ('.' followed by digits), that is
@@ -39,6 +40,7 @@ from collections import Counter, defaultdict
 
 import common as S
 import forms
+from cards.passages import length
 from common import LG, ZW
 from pointer import PARTS
 
@@ -114,9 +116,9 @@ BLANKS = r"[\s\u200b\u200c\u200d\u2060\ufeff]+"
 
 
 def align(quote, ptext):
-    """the passage's exact text that equals the quote with blanks evened, or None"""
+    """the passage's exact text that equals the quote with blanks evened, and with a line end inside a Korean word left out, or None"""
     toks = even(quote).split(" ")
-    m = re.search(BLANKS.join(re.escape(x) for x in toks), unicodedata.normalize("NFC", ptext))
+    m = re.search(BLANKS.join(re.sub("(?<=[가-힣])(?=[가-힣])", lambda _: r"\n?", re.escape(x)) for x in toks), unicodedata.normalize("NFC", ptext))
     return m.group(0).strip() if m else None
 
 
@@ -160,6 +162,10 @@ def check_statement(st, wrong, pmap, refs, edtext=""):
         return f
     texts, nonctx, nonref, seen = [], 0, 0, set()
     for e in (e for i, e in enumerate(st["evidence"]) if ("evidence", i) not in bad):
+        if e["mode"] == "quote" and 0 < len(even(e.get("quote") or "")) <= 400 and e["passage"] in pmap and quote_ok(e["quote"], pmap[e["passage"]]) != (True, True):
+            span = align(e["quote"], pmap[e["passage"]])
+            if span is not None and quote_ok(span, pmap[e["passage"]]) == (True, True):
+                e["quote"] = span  # the passage's own text for the same words (ALIGNMENT)
         if (same := (e["passage"], e["mode"], even(e.get("quote") or ""))) in seen:
             f.append(("evidence", f"the same entry twice for {e['passage']}"))
             continue
@@ -181,11 +187,6 @@ def check_statement(st, wrong, pmap, refs, edtext=""):
                 f.append(("quote_long", f"quote for {e['passage']} has {len(even(q))} characters (at most 400)"))
             else:
                 a, b = quote_ok(q, ptext)
-                if a and not b:
-                    span = align(q, ptext)
-                    if span is not None and quote_ok(span, ptext) == (True, True):
-                        e["quote"] = span  # the passage's own text for the same words (ALIGNMENT)
-                        b = True
                 if not a:
                     f.append(("quote", f"quote not in {e['passage']}: {q!r}"))
                 elif not b:
@@ -213,9 +214,9 @@ def card_chars(card):
 
 def length_over(card, passages, longest=0):
     """LENGTH RULE (rule 6): the statement texts together (blanks evened) at most a quarter of the edition's
-    characters; a card of what_it_is and at most one other statement is always allowed. It is a rule for making a card, so of a text
+    characters, as cards/passages.py counts them; a card of what_it_is and at most one other statement is always allowed. It is a rule for making a card, so of a text
     that was mended since, the `longest` it ever was counts. Returns '' or the failure."""
-    limit = max(sum(len(p["text"]) for p in passages), longest) / 4
+    limit = max(sum(length(p["text"]) for p in passages), longest) / 4
     n_other = sum(len(card.get(p) or []) for p in ("points", "limits", "about_others") if isinstance(card.get(p), list))
     c = card_chars(card)
     if c > limit and n_other > 1:

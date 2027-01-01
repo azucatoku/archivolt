@@ -74,9 +74,10 @@ def stands(quote, text):
 
 
 def looked_for(word):
-    """a word as it may stand in a text: also parted at a line end, and with a hyphen or without"""
+    """a word as it may stand in a text: also parted at a line end, where a Korean word has no hyphen, and with a hyphen or without"""
+    gap = lambda m: r"(?:[-\u00ad]\s*|\n)?" if re.match("[가-힣]{2}", m.string[m.start() - 1:]) else r"(?:[-\u00ad]\s*)?"
     letters = re.sub(r"(?<=[^\W\d_])[-\u00ad](?=[^\W\d_])", "", unicodedata.normalize("NFKC", word).translate(PLAIN))
-    return re.compile(re.sub(r"(?<=[^\W\d_])(?=[^\W\d_])", lambda _: r"(?:[-\u00ad]\s*)?", re.escape(letters)), re.I)
+    return re.compile(re.sub(r"(?<=[^\W\d_])(?=[^\W\d_])", gap, re.sub(r"(?:\\?\s)+", lambda _: r"\s+", re.escape(letters))), re.I)
 
 
 def sha(path):
@@ -416,14 +417,14 @@ def find(box, words):
     stale = ["not read again since something changed"] if box.changes else []
     places += [(f"{k}  decided {d['day']} by {d['by']}", " ".join([d["what"], "Why:", d["why"], *(r for r, _ in box.rests(d))]),
                 stale + [bad for _, bad in box.rests(d) if bad]) for k, d in box.decisions.items()]
-    places = [(head, " ".join(unicodedata.normalize("NFKC", text).translate(PLAIN).split()), marks) for head, text, marks in places]
+    places = [(head, re.sub(r"[^\S\n]+", " ", unicodedata.normalize("NFKC", text).translate(PLAIN)), marks) for head, text, marks in places]
     words = [looked_for(w) for w in words]
-    count = [sum(bool(w.search(unicodedata.normalize("NFKC", head) + "\n" + text)) for w in words) for head, text, _ in places]
+    count = [sum(bool(w.search(unicodedata.normalize("NFKC", head)) or w.search(text)) for w in words) for head, text, _ in places]
     best = max(count, default=0)
     for n, (head, text, marks) in zip(count, places):
         if n and n == best:
             at = min((m.start() for w in words if (m := w.search(text))), default=0)
-            print(f"{head}\n   ...{text[max(0, at - 80):at + 160]}...", *(f"\n   ! {m}" for m in marks), sep="")
+            print(f"{head}\n   ...{' '.join(text[max(0, at - 80):at + 160].split())}...", *(f"\n   ! {m}" for m in marks), sep="")
     print(f"{count.count(best) if best else 0} places with {best} of the {len(words)} words. They are looked for as written: try other words, and the other language, too.")
 
 

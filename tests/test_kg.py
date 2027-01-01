@@ -128,7 +128,7 @@ class OnesOwn(Base):
         self.assertIn(sid, self.fine(home, "find", "brass", "hinge"))
         self.assertIn("The brass hinge was oiled 4 times", self.fine(home, "read", sid))
         # the graph: nothing was judged, and that is said
-        self.assertIn("N1", self.fine(home, "ask"))
+        self.assertIn("no graph", self.fine(home, "ask"))
         self.refused("no graph", home, "ask", "N1", sid)
         # a use, and a fault
         form = json.loads(self.fine(home, "note"))
@@ -182,6 +182,38 @@ class OnesOwn(Base):
         self.refused("no such", home, "add", os.path.join(self.tmp, "none.txt"), "--title", "x")
         write(os.path.join(self.tmp, "page.html"), "<p>x</p>")
         self.refused(".txt", home, "add", os.path.join(self.tmp, "page.html"), "--title", "x")
+
+    def test_korean(self):
+        """a word goes on in the next line without a hyphen, endings cling to the word, and a file keeps its name"""
+        home = self.home("korean")
+        said = "지어낸 글이다. 처마를 길게 내민 벽은 비에 깎이지 않\n은 채로 남았고, 짧게 내민 벽은 깎였다. We did not\nable a lamp. 그 벽은 인상\n\n적용 금지.\n" + "벽은 모두 같은 흙으로 쌓았다. " * 12
+        work = re.match(r"W\w+", self.fine(home, "add", write(os.path.join(self.tmp, "처마와 비.txt"), said), "--title", "처마"))[0]
+        self.fine(home, "make")
+        self.assertEqual([x[:5] for x in os.listdir(os.path.join(home, "records"))], ["처마와_비"])
+        for words, there in (("처마", False), ("처마*", True), ("않은", True), ("notable", False), ("인상적", False)):
+            with self.subTest(words=words):
+                self.assertEqual("\nE" in self.fine(home, "find", words), there)
+        at = "E" + work[1:] + "#1"
+        self.assertIn("original of " + at + ": 처마와_비_", self.fine(home, "read", at))
+        says = lambda words, kind, quote: {"text": words, "kind": kind, "whose": "own", "party": None, "evidence": [{"passage": at, "mode": "quote", "quote": quote}]}
+        card = {"work": work, "edition": at[:-2], "read": "whole", "what_it_is": [says("A made-up text on eaves.", "what_it_is", "지어낸 글이다.")],
+                "points": [says("Walls under long eaves stayed whole.", "finding", "비에 깎이지 않은 채로 남았고")], "limits": [], "about_others": [], "limits_none_stated": True}
+        path = write(os.path.join(self.tmp, "korean.json"), json.dumps(card))
+        self.fine(home, "card", path)
+        with open(os.path.join(home, "store", "cards", work + ".json"), encoding="utf-8") as f:
+            self.assertIn("않\n은", json.load(f)["points"][0]["evidence"][0]["quote"])      # as its passage has it
+        self.fine(home, "make")
+        self.assertIn(work + "/points/0", self.fine(home, "read", work + "/points/0"))
+        # a Korean letter says more than an English one: a card of four statements is no longer than a quarter of such a text
+        card["points"] += [says(f"All the {x} walls were piled of the same earth.", "finding", "벽은 모두 같은 흙으로 쌓았다.") for x in ("long", "short")]
+        self.fine(home, "card", write(path, json.dumps(card)))
+        card["points"] += [says("The same earth was used for every one of the walls, " * n + "it says.", "finding", "벽은 모두 같은 흙으로 쌓았다.") for n in (2, 3)]
+        self.refused("limit is a quarter", home, "card", write(path, json.dumps(card)))
+        del card["points"][1:]
+        for quotes in (["We did notable a lamp"], ["그 벽은 인상적"], ["깎이지 않은", "깎이지 않\n은"]):       # other words, two paragraphs, the same words twice
+            with self.subTest(quotes=quotes):
+                card["points"][0]["evidence"] = [{"passage": at, "mode": "quote", "quote": q} for q in quotes]
+                self.refused("twice" if len(quotes) > 1 else "quote not in", home, "card", write(path, json.dumps(card)))
 
     def test_cut_off_while_adding(self):
         """what was begun is ended by the next command, wherever it was cut, and without the file that was given"""
@@ -345,7 +377,7 @@ class OverMCP(Base):
         self.assertTrue(self.failed(two))
         self.assertIn("by is empty", self.text(two))
         self.assertIn("noted as R", self.text(fault))
-        self.assertIn("N1", self.text(asked))
+        self.assertIn("no graph", self.text(asked))
         with open(os.path.join(self.at, "store", "used", "reports.jsonl"), encoding="utf-8") as f:
             x = json.loads(f.readlines()[-1])
         self.assertEqual((x["what"], x["at"], x["wish"]), ("--한글: it's odd", [sid], True))

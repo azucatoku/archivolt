@@ -99,7 +99,8 @@ quote's blanks as the passage has them, since the ledger compares more
 strictly); every number in a statement stands in one of its passages, or
 stands with the word before it somewhere in the edition (a year or version
 inside a printed name); `party` present when reported; no point resting only on a reference-list passage; the length limit
-of rule 6.
+of rule 6, for which a Korean, Chinese or Japanese letter of the edition counts
+as three.
 
 Second reading, on every card, as a new call: each statement against its
 passages (holds as stated with its conditions / holds but a condition was

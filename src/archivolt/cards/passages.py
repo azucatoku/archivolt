@@ -14,7 +14,7 @@ earlier one is not written anew: whoever reads it follows it. A new version of a
   forms(question, resting, lost)     [the question as it would be asked today, and as it was asked of the earlier texts]: an answer to any
                                      of them holds (DESIGN.md, rule 2), as `Asked.carried` gives it
   texts[edition]                     the words of an edition that was mended since
-  longest[edition]                   how many characters the longest of the texts before it had
+  longest[edition]                   how long the longest of the texts before it was, by length()
 
 Carried over is only what is plainly the same; in doubt it is asked again. A passage is the same when one passage of the new edition
 stands on the same page with the same words, one to one. One that was joined, split or cut elsewhere has changed, also where the ledger calls it
@@ -48,6 +48,12 @@ def originals(path):
         return {r["edition"]: r["sha256"] for r in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE) if r["sha256"]}
 
 
+def length(text):
+    """how long a text is, for the limit of its card (CARDS.md, section 4): its characters, of which a Korean, Chinese or Japanese one counts as three, since the
+    same words take about so many more in English, in which the card is written"""
+    return len(text) + 2 * len(re.findall("[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]", text))
+
+
 class Asked(list):
     """What counts as a question, today's form first. `carried(answer)`: what an answer to one of the others is worth today, or None when
     words changed that it names or quotes."""
@@ -78,7 +84,7 @@ class Passages:
         text = {}
         before = pages(old)
         self.texts[old] = "\n".join(text.values())
-        self.longest[new] = max(sum(map(len, text.values())), self.longest.get(old, 0))
+        self.longest[new] = max(sum(map(length, text.values())), self.longest.get(old, 0))
         after = pages(new)
         for page, some in before.items():
             if page not in after:                                           # mend.py leaves no page without words, but another program may read none

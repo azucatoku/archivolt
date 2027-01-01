@@ -234,8 +234,9 @@ LETTER = r"[^\W\d_]"
 
 
 def pattern(w):
-    """a word or phrase as it may stand in a text: also parted by a hyphen, as at a line end"""
-    toks = [re.sub(f"(?<={LETTER})(?={LETTER})", lambda _: r"(?:[-\u00ad\u2010]\s*)?", x) for x in re.findall(r"\w+", w)]
+    """a word or phrase as it may stand in a text: also parted by a hyphen, as at a line end; a Korean word goes on in the next line without one"""
+    gap = lambda m: r"(?:[-\u00ad\u2010]\s*|\n)?" if re.match("[가-힣]{2}", m.string[m.start() - 1:]) else r"(?:[-\u00ad\u2010]\s*)?"
+    toks = [re.sub(f"(?<={LETTER})(?={LETTER})", gap, x) for x in re.findall(r"\w+", w)]
     return re.compile(r"\b" + r"\W+".join(toks) + ("" if w.endswith("*") else r"\b"), re.I)
 
 
