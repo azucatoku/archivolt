@@ -1,18 +1,20 @@
-# kg-library
+# archivolt
 
 글을 모아 두고 **어느 말이 어느 구절에서 나왔는지** 알려 주는 서재입니다. Claude 같은 언어 모델이 사람의 질문에 답할 때 씁니다. 논문이나 안내서를 넣어 두면 모델이 낱말로 찾고, 근거 구절을 열어 보고, 답이 무엇에 기대는지 적어 둡니다. 명령(`kg find`, `kg read` 등)으로도, MCP 서버로도 같은 답을 줍니다.
 
 프로그램은 찾아서 보여 주기만 합니다. 모델을 부르지 않고 인터넷도 쓰지 않습니다. 무엇이 중요하고 옳은지는 모델과 사람이 판단합니다. 시험 삼아 써 볼 지어낸 글 세 편 말고는 들어 있는 글이 없습니다.
 
+아키볼트(archivolt)는 아치를 따라 두른 테두리 장식입니다. 말의 앞부분이 자료를 모아 둔 곳(archive)과 같아 이름으로 골랐습니다.
+
 ## 깔기
 
 [uv](https://docs.astral.sh/uv/)가 있으면 한 줄입니다.
 
-    uv tool install --python 3.12 git+https://github.com/azucatoku/kg-library@v0.1.0
+    uv tool install --python 3.12 git+https://github.com/azucatoku/archivolt@v0.1.1
 
 PDF도 넣으려면 PyMuPDF가 더 필요합니다. 이것은 사용 허락이 다르므로(AGPL-3.0) 따로 고르게 했습니다.
 
-    uv tool install --python 3.12 --with pymupdf git+https://github.com/azucatoku/kg-library@v0.1.0
+    uv tool install --python 3.12 --with pymupdf git+https://github.com/azucatoku/archivolt@v0.1.1
 
 ## 써 보기
 
@@ -27,7 +29,7 @@ PDF도 넣으려면 PyMuPDF가 더 필요합니다. 이것은 사용 허락이 �
 
 Claude Code라면:
 
-    claude mcp add kg-library -- kg mcp
+    claude mcp add archivolt -- kg mcp
 
 기능은 여섯입니다. `guide`(안내), `find`(찾기), `read`(읽기), `ask`(그래프에 묻기)는 읽기만 하고, `note`(쓴 기록)와 `report`(틀린 것 알리기)는 파일에 한 줄을 덧붙입니다.
 

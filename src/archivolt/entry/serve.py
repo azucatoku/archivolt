@@ -23,7 +23,7 @@ ADDS = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_
 
 def server(kg):
     """the server whose tools start the command `kg`, a list of words"""
-    mcp = MCPServer("kg-library", instructions=SAYS)
+    mcp = MCPServer("archivolt", instructions=SAYS)
 
     def run(*args, given=""):
         r = subprocess.run([*kg, *args], input=given, capture_output=True, text=True, encoding="utf-8")

@@ -1,8 +1,12 @@
 # Changes
 
+## 0.1.1 (2027-01-01)
+
+A new name: `archivolt`, before this `kg-library`. The command stays `kg`, and nothing else changes. Who has 0.1.0: `uv tool uninstall kg-library` first, and after installing this one `kg make` once for each library.
+
 ## 0.1.0 (2027-01-01)
 
-The first version.
+The first version, as `kg-library`.
 
 - `kg find`, `read`, `ask`, `note`, `report`: a library of texts, its passages and its cards
 - `kg mcp`: the same as an MCP server

@@ -1,9 +1,11 @@
-# kg-library
+# archivolt
 
 A library of texts that says **which passage shows what**, made for a language model that works on somebody's question. You put in papers, guides and other texts; the model finds words
 in them, opens the passage behind every claim, and writes down what its answer rests on. It works as commands (`kg find`, `kg read`, ...) and, with the same answers, as an MCP server.
 
 The programs are only the shelf. They call no model and use no network: what matters, and what is true, is for the model and the person to judge. No texts come with it, apart from three made-up ones to try it on.
+
+An archivolt is the moulded band that runs along an arch; the word begins like *archive*.
 
 [한국어 설명](README.ko.md)
 
@@ -11,11 +13,11 @@ The programs are only the shelf. They call no model and use no network: what mat
 
 With [uv](https://docs.astral.sh/uv/):
 
-    uv tool install --python 3.12 git+https://github.com/azucatoku/kg-library@v0.1.0
+    uv tool install --python 3.12 git+https://github.com/azucatoku/archivolt@v0.1.1
 
 To take in PDF files as well, it needs [PyMuPDF](https://pymupdf.readthedocs.io/), which has a licence of its own (AGPL-3.0) and is therefore not installed unless you ask for it:
 
-    uv tool install --python 3.12 --with pymupdf git+https://github.com/azucatoku/kg-library@v0.1.0
+    uv tool install --python 3.12 --with pymupdf git+https://github.com/azucatoku/archivolt@v0.1.1
 
 Python 3.12 or newer, on Windows, Linux or macOS (macOS: not tried yet).
 
@@ -32,11 +34,11 @@ Another folder than `~/kg`: set the variable `KG_HOME` to it.
 
 `kg mcp` speaks MCP over standard input and output. For Claude Code:
 
-    claude mcp add kg-library -- kg mcp
+    claude mcp add archivolt -- kg mcp
 
 For other clients, in their configuration file:
 
-    {"mcpServers": {"kg-library": {"command": "kg", "args": ["mcp"], "env": {"KG_HOME": "/path/to/the/library"}}}}
+    {"mcpServers": {"archivolt": {"command": "kg", "args": ["mcp"], "env": {"KG_HOME": "/path/to/the/library"}}}}
 
 | Tool | What it does |
 |---|---|

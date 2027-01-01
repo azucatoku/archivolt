@@ -25,7 +25,7 @@ OWN = ("new", "add", "card", "make")
 
 def version():
     try:
-        return importlib.metadata.version("kg-library")
+        return importlib.metadata.version("archivolt")
     except importlib.metadata.PackageNotFoundError:
         return "not installed"
 

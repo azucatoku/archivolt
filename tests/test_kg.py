@@ -16,7 +16,7 @@ import sys
 import tempfile
 import unittest
 
-START = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "kg_library", "package", "start.py")
+START = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "archivolt", "package", "start.py")
 KG = [os.environ["KG_COMMAND"]] if "KG_COMMAND" in os.environ else [sys.executable, "-I", START]
 NOTE = ("A Trial of Two Hinges\n\nMade-up text for a test. We opened both hinges every minute for a week in a dry room and counted how often each of them "
         "had to be oiled. Nobody else looked at the counting.\n\nResults\n\nThe brass hinge was oiled 4 times and the steel hinge 9 times in the week. Both held until the end of "
