@@ -1,0 +1,22 @@
+# How has the answer to a question moved over time? The statements of its positions with their months, and the relations
+# to one of them from a work that stands behind the question too.
+PREFIX j: <$B$judged#>
+SELECT * WHERE {
+  GRAPH <urn:x-arq:UnionGraph> {
+    {
+      {
+        ?q j:id $QUESTION$ .
+        #include placing.rqi
+      } UNION {
+        VALUES ?k { "supports" "goes_against" "narrows" "questions_measure" }
+        ?q j:id $QUESTION$ ; ^j:question/^j:position/j:statement ?s1 , ?s2 .
+        ?n j:toStatement ?s1 ; j:kind ?k ; j:reader ?w . ?s2 j:ofWork ?w . BIND ("relation" AS ?row)
+        # both ends stand under the question by the word of both judges, or the row is no ground for an answer
+        BIND (EXISTS { ?p1 j:statement ?s1 ; j:position/j:question ?q ; j:status "confirmed" .
+                       ?p2 j:statement/j:ofWork ?w ; j:position/j:question ?q ; j:status "confirmed" } AS ?in_place)
+      }
+      #include row.rqi
+    } UNION
+    #include read.rqi
+  }
+}

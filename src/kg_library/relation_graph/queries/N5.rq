@@ -1,0 +1,17 @@
+# What does this work say it did not do: who has done it since, and what is still open? The limits on its card, and the
+# works that fill a gap it names, in a limit or in another statement.
+PREFIX j: <$B$judged#>
+SELECT * WHERE {
+  GRAPH <urn:x-arq:UnionGraph> {
+    {
+      { ?w j:id $WORK$ ; j:limitsHeld ?limits_held . BIND (?w AS ?n) BIND ("asked" AS ?row) }
+      UNION { ?n j:part "limits" ; j:ofWork ?w . ?w j:id $WORK$ . BIND ("limit" AS ?row) }
+      UNION {
+        VALUES ?k { "fills_gap" }
+        ?n j:kind ?k ; j:other/j:id $WORK$ ; j:reader ?w . BIND ("filler" AS ?row)
+      }
+      #include row.rqi
+    } UNION
+    #include read.rqi
+  }
+}

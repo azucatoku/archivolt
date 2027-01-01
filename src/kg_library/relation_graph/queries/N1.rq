@@ -1,0 +1,28 @@
+# Can this statement be passed on as it stands? Every relation to it; and, because agreeing and disagreeing go both
+# ways, where the statement itself supports or goes against another one; and where it describes another work wrongly.
+PREFIX j: <$B$judged#>
+SELECT * WHERE {
+  GRAPH <urn:x-arq:UnionGraph> {
+    {
+      { ?n j:id $STATEMENT$ ; j:ofWork ?w . BIND ("asked" AS ?row) }
+      UNION {
+        VALUES ?k { "supports" "goes_against" "narrows" "questions_measure" "fills_gap" "misdescribes" }
+        ?n j:toStatement/j:id $STATEMENT$ ; j:kind ?k ; j:reader ?w . BIND ("to it" AS ?row)
+      } UNION {
+        VALUES ?k { "supports" "goes_against" }
+        ?n j:fromStatement/j:id $STATEMENT$ ; j:kind ?k ; j:other ?w . BIND ("from it" AS ?row)
+      } UNION {
+        VALUES ?k { "misdescribes" }
+        ?n j:fromStatement/j:id $STATEMENT$ ; j:kind ?k ; j:other ?w . BIND ("first look only" AS ?row)
+        FILTER NOT EXISTS { ?n j:heldAgainst ?d }
+      } UNION { ?n j:fromStatement/j:id $STATEMENT$ ; j:doubted "yes" ; j:other ?w . BIND ("description" AS ?row) }
+      UNION {
+        ?n j:fromStatement/j:id $STATEMENT$ ; j:doubted "yes" ; j:other ?w .
+        #include quotation.rqi
+      }
+      #include row.rqi
+      #include description.rqi
+    } UNION
+    #include read.rqi
+  }
+}

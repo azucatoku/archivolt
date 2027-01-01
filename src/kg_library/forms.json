@@ -1,0 +1,214 @@
+{
+"$schema": "https://json-schema.org/draft/2020-12/schema",
+"title": "The fields of a card and of the lines of store/judged/, and the values they may have; anything else is refused",
+"description": "Read by forms.py, which knows only the keywords used here. A form is an entry of $defs; `W...` is the id of a work, `E...` of an edition, `E...#12` of a passage, `W.../points/3` of a statement, counted from 0. What rests on another field, a passage or the ledger is checked by cards/check_cards.py and relation_graph/check.py.",
+"$defs": {
+
+"card": {"type": "object", "additionalProperties": false, "description": "store/cards/W....json: what one work is and what it holds (cards/CARDS.md)",
+  "required": ["work", "edition", "read", "what_it_is", "points", "limits", "about_others", "limits_none_stated"],
+  "properties": {
+    "work": {"$ref": "#/$defs/words", "description": "W..."},
+    "edition": {"$ref": "#/$defs/words", "description": "E..., the edition it was read from"},
+    "read": {"enum": ["whole", "in parts"], "description": "how the text was read"},
+    "what_it_is": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"$ref": "#/$defs/what_it_is"}, "description": "the kind of work, its subject, what it is for"},
+    "points": {"type": "array", "items": {"$ref": "#/$defs/point"}, "description": "the main content"},
+    "limits": {"type": "array", "items": {"$ref": "#/$defs/limit"}, "description": "what the source itself states as a limitation of its own work"},
+    "about_others": {"type": "array", "items": {"$ref": "#/$defs/about_others"}, "description": "what it says about other named works, tools, standards or data sets"},
+    "limits_none_stated": {"type": "boolean", "description": "true exactly when `limits` is empty"}}},
+
+"what_it_is": {"type": "object", "additionalProperties": false, "description": "a statement of `what_it_is`",
+  "required": ["text", "kind", "whose", "party", "evidence"],
+  "properties": {"text": {"$ref": "#/$defs/text"}, "kind": {"enum": ["what_it_is"]}, "whose": {"$ref": "#/$defs/whose"}, "party": {"$ref": "#/$defs/party"}, "evidence": {"$ref": "#/$defs/evidence"}}},
+
+"point": {"type": "object", "additionalProperties": false, "description": "a statement of `points`",
+  "required": ["text", "kind", "whose", "party", "evidence"],
+  "properties": {"text": {"$ref": "#/$defs/text"}, "kind": {"enum": ["finding", "method", "definition", "claim", "recommendation", "requirement", "steps", "comparison"]},
+    "whose": {"$ref": "#/$defs/whose"}, "party": {"$ref": "#/$defs/party"}, "evidence": {"$ref": "#/$defs/evidence"}}},
+
+"limit": {"type": "object", "additionalProperties": false, "description": "a statement of `limits`",
+  "required": ["text", "kind", "whose", "party", "evidence"],
+  "properties": {"text": {"$ref": "#/$defs/text"}, "kind": {"enum": ["limits"]}, "whose": {"$ref": "#/$defs/whose"}, "party": {"$ref": "#/$defs/party"}, "evidence": {"$ref": "#/$defs/evidence"}}},
+
+"about_others": {"type": "object", "additionalProperties": false, "description": "a statement of `about_others`",
+  "required": ["text", "kind", "whose", "party", "relation", "others", "evidence"],
+  "properties": {"text": {"$ref": "#/$defs/text"}, "kind": {"enum": ["about_others"]}, "whose": {"$ref": "#/$defs/whose"}, "party": {"$ref": "#/$defs/party"},
+    "relation": {"enum": ["uses", "extends", "compares_with", "differs_from", "agrees_with", "replaces", "reports_on"], "description": "how the work stands to them, by its own words"},
+    "others": {"type": "array", "minItems": 1, "description": "one entry for each other that the source speaks of in this point", "items": {
+      "type": "object", "additionalProperties": false, "required": ["name", "mark"],
+      "properties": {
+        "name": {"$ref": "#/$defs/words", "description": "as printed"},
+        "mark": {"type": ["string", "null"], "description": "the citation mark or reference entry as printed"},
+        "other_work": {"type": ["string", "null"], "description": "only on cards from before ties.jsonl; nothing reads it"}}}},
+    "evidence": {"$ref": "#/$defs/evidence"}}},
+
+"text": {"$ref": "#/$defs/words", "description": "the statement, with its conditions, in English"},
+"whose": {"enum": ["own", "reported"], "description": "the work's own finding, claim or description, or what another said or found"},
+"party": {"type": ["string", "null"], "pattern": "\\S", "description": "who says it, as the passage names it; null when own"},
+"evidence": {"type": "array", "minItems": 1, "maxItems": 5, "description": "passages that together show the whole statement", "items": {
+  "type": "object", "additionalProperties": false, "required": ["passage", "mode"],
+  "properties": {
+    "passage": {"$ref": "#/$defs/words", "description": "E...#12, of the edition of the card"},
+    "mode": {"enum": ["quote", "paraphrase", "context"], "description": "context: it gives only the condition"},
+    "quote": {"type": ["string", "null"], "description": "with mode quote: the exact words, at most 400 characters; else null or not there"}}}},
+
+"reads": {"type": "object", "additionalProperties": false, "description": "reads.jsonl: one work read whole",
+  "required": ["work", "theme", "read"],
+  "properties": {
+    "work": {"$ref": "#/$defs/words", "description": "W..."},
+    "theme": {"$ref": "#/$defs/words", "description": "the theme of the work"},
+    "read": {"type": "array", "minItems": 1, "description": "one entry for each reading", "items": {
+      "type": "object", "additionalProperties": false, "required": ["by", "on", "beside"],
+      "properties": {
+        "by": {"$ref": "#/$defs/words", "description": "the model"},
+        "on": {"$ref": "#/$defs/day"},
+        "beside": {"type": "array", "items": {"$ref": "#/$defs/words"}, "description": "the works whose cards lay beside it"}}}}}},
+
+"relations": {"type": "object", "additionalProperties": false, "description": "relations.jsonl: one judged pair; READ is the work that was read, OTHER the one it bears on",
+  "required": ["id", "kind", "status", "reader", "other", "from", "from_passages", "to", "how", "close", "proposed", "rests_on", "judged", "missing", "text_sha"],
+  "properties": {
+    "id": {"$ref": "#/$defs/words", "description": "J..."},
+    "kind": {"$ref": "#/$defs/kind", "description": "null when rejected"},
+    "status": {"enum": ["confirmed", "not_confirmed", "rejected"]},
+    "reader": {"$ref": "#/$defs/words", "description": "READ, W..."},
+    "other": {"$ref": "#/$defs/words", "description": "OTHER, W..."},
+    "from": {"$ref": "#/$defs/pointer", "description": "the statement of READ, or null when its card has none"},
+    "from_passages": {"$ref": "#/$defs/some_passages", "description": "the passages of READ that show it"},
+    "to": {"$ref": "#/$defs/pointer", "description": "the statement of OTHER, or null: the work as a whole"},
+    "how": {"$ref": "#/$defs/words", "description": "how the one bears on the other, in the words of the first that proposed it"},
+    "close": {"type": ["object", "null"], "additionalProperties": false, "description": "how near the two results are, by the first that proposed it",
+      "required": ["task", "data", "measure"], "properties": {"task": {"$ref": "#/$defs/near"}, "data": {"$ref": "#/$defs/near"}, "measure": {"$ref": "#/$defs/near"}}},
+    "proposed": {"type": "array", "minItems": 1, "description": "the readings that found the pair", "items": {
+      "type": "object", "additionalProperties": false, "required": ["by", "on", "kind"],
+      "properties": {
+        "by": {"$ref": "#/$defs/words", "description": "the model"},
+        "on": {"$ref": "#/$defs/day"},
+        "kind": {"$ref": "#/$defs/kind", "type": "string"}}}},
+    "rests_on": {"$ref": "#/$defs/passages", "description": "the passages of OTHER's statement that the judges were shown"},
+    "judged": {"$ref": "#/$defs/judged", "maxItems": 2, "description": "the two judges; `answer`: a kind, or none"},
+    "missing": {"$ref": "#/$defs/missing"},
+    "text_sha": {"type": "object", "additionalProperties": false, "required": ["from", "to"], "description": "of the statements when they were judged",
+      "properties": {"from": {"$ref": "#/$defs/sha"}, "to": {"$ref": "#/$defs/sha", "description": "for a work as a whole, of what its card said that it is"}}}}},
+
+"questions": {"type": "object", "additionalProperties": false, "description": "questions.jsonl: one contested question",
+  "required": ["id", "theme", "question", "positions"],
+  "properties": {
+    "id": {"$ref": "#/$defs/words", "description": "Q..."},
+    "theme": {"$ref": "#/$defs/words"},
+    "question": {"$ref": "#/$defs/words"},
+    "positions": {"type": "array", "minItems": 2, "maxItems": 4, "description": "the answers", "items": {
+      "type": "object", "additionalProperties": false, "required": ["n", "position", "holds_when", "statements"],
+      "properties": {
+        "n": {"type": "integer", "description": "its number, from 1"},
+        "position": {"$ref": "#/$defs/words", "description": "the answer"},
+        "holds_when": {"type": ["string", "null"], "description": "the condition under which it was found"},
+        "statements": {"type": "array", "minItems": 1, "description": "what carries it", "items": {
+          "type": "object", "additionalProperties": false, "required": ["statement", "status", "judged", "missing", "text_sha", "rests_on"],
+          "properties": {
+            "statement": {"$ref": "#/$defs/pointer", "type": "string"},
+            "status": {"$ref": "#/$defs/status", "description": "whether it stands under this position"},
+            "judged": {"$ref": "#/$defs/judged", "maxItems": 2, "description": "the two judges; `answer`: position 1, position 2 ..., or none"},
+            "missing": {"$ref": "#/$defs/missing"},
+            "text_sha": {"$ref": "#/$defs/sha"},
+            "rests_on": {"$ref": "#/$defs/passages", "description": "its passages that the judges were shown"}}}}}}}}},
+
+"described": {"type": "object", "additionalProperties": false, "description": "described.jsonl: what READ says of OTHER, held against the text of OTHER",
+  "required": ["id", "reader", "other", "sources", "verdict", "status", "quotes", "rests_on", "earlier_version", "note", "judged", "missing"],
+  "properties": {
+    "id": {"$ref": "#/$defs/words", "description": "D..."},
+    "reader": {"$ref": "#/$defs/words", "description": "READ, W..."},
+    "other": {"$ref": "#/$defs/words", "description": "OTHER, W..."},
+    "sources": {"type": "array", "minItems": 1, "description": "where READ says it; the same words judged twice are one line", "items": {
+      "type": "object", "additionalProperties": false, "required": ["statement", "text_sha", "passages"],
+      "properties": {
+        "statement": {"$ref": "#/$defs/pointer", "description": "the statement of READ's card, or null when it has none"},
+        "text_sha": {"$ref": "#/$defs/sha"},
+        "passages": {"$ref": "#/$defs/some_passages", "description": "of READ"}}}},
+    "verdict": {"enum": ["right", "wrong", null], "description": "null when not confirmed"},
+    "status": {"$ref": "#/$defs/status"},
+    "quotes": {"type": "array", "description": "pairs of quotations that stand in their passages, one from each time the words were judged", "items": {
+      "type": "object", "additionalProperties": false, "required": ["read", "other", "by"],
+      "properties": {"read": {"$ref": "#/$defs/quotation"}, "other": {"$ref": "#/$defs/quotation"}, "by": {"$ref": "#/$defs/words", "description": "the judge who gave it"}}}},
+    "rests_on": {"$ref": "#/$defs/passages", "description": "the edition of OTHER, which the judges read whole, and its passages that they named"},
+    "earlier_version": {"$ref": "#/$defs/earlier_version"},
+    "note": {"$ref": "#/$defs/note"},
+    "judged": {"$ref": "#/$defs/judged", "description": "`answer` of a judge: right, wrong or cannot_tell; of a defender: the fair reading, or none; of a reader: wrong or arguable"},
+    "missing": {"$ref": "#/$defs/missing"}}},
+
+"dates": {"type": "object", "additionalProperties": false, "description": "dates.jsonl: when a work was first public",
+  "required": ["work", "first", "status", "source", "passage", "edition_year", "missing"],
+  "properties": {
+    "work": {"$ref": "#/$defs/words", "description": "W..."},
+    "first": {"type": ["string", "null"], "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2]))?$", "description": "a month or a year, YYYY-MM or YYYY"},
+    "status": {"$ref": "#/$defs/status", "description": "whether the month is known"},
+    "source": {"type": ["string", "null"], "pattern": "\\S", "description": "what gives the date"},
+    "passage": {"type": ["string", "null"], "description": "where the text prints it, when that is the source"},
+    "edition_year": {"type": ["integer", "null"], "description": "the year in the index of the records; the version our text prints is in the ledger, and the two can differ"},
+    "missing": {"$ref": "#/$defs/missing"}}},
+
+"people": {"type": "object", "additionalProperties": false, "description": "people.jsonl: one person",
+  "required": ["id", "names", "works", "basis"],
+  "properties": {
+    "id": {"$ref": "#/$defs/words", "description": "A..."},
+    "names": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/words"}, "description": "as the works print them"},
+    "works": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/words"}, "description": "what the person wrote"},
+    "basis": {"type": "array", "description": "why it is one person; together the entries join all the works", "items": {
+      "type": "object", "additionalProperties": false, "required": ["works", "why"],
+      "properties": {"works": {"$ref": "#/$defs/two", "description": "the two works that it joins"}, "why": {"$ref": "#/$defs/words"}}}}}},
+
+"people_open": {"type": "object", "additionalProperties": false, "description": "people.jsonl, the other sort of line: two that may be one person",
+  "required": ["open", "why"],
+  "properties": {"open": {"$ref": "#/$defs/two", "description": "the ids of the two, A..."}, "why": {"$ref": "#/$defs/words"}}},
+
+"readings": {"type": "object", "additionalProperties": false, "description": "readings.jsonl: what a person said on reading a description in context (relate/README.md)",
+  "required": ["reader", "other", "statement", "text_sha", "passages", "by", "company", "on", "answer", "why", "earlier_version", "note"],
+  "properties": {
+    "reader": {"$ref": "#/$defs/words", "description": "READ, W..."},
+    "other": {"$ref": "#/$defs/words", "description": "OTHER, W..."},
+    "statement": {"$ref": "#/$defs/pointer", "description": "as in `sources` of described.jsonl, and so the next two"},
+    "text_sha": {"$ref": "#/$defs/sha"},
+    "passages": {"$ref": "#/$defs/some_passages"},
+    "by": {"$ref": "#/$defs/words", "description": "who read it"},
+    "company": {"$ref": "#/$defs/words"},
+    "on": {"$ref": "#/$defs/day"},
+    "answer": {"enum": ["wrong", "arguable", null], "description": "null: only the rest is said"},
+    "why": {"type": ["string", "null"], "description": "the reason, with arguable"},
+    "earlier_version": {"$ref": "#/$defs/earlier_version"},
+    "note": {"$ref": "#/$defs/note"}}},
+
+"judged": {"type": "array", "minItems": 2, "items": {
+  "type": "object", "additionalProperties": false, "required": ["by", "company", "role", "on", "blind", "answer", "why"],
+  "properties": {
+    "by": {"$ref": "#/$defs/words", "description": "the model"},
+    "company": {"$ref": "#/$defs/words", "description": "who made it"},
+    "role": {"enum": ["judge", "defender", "reader"], "description": "defender: argued the side of READ; reader: read it in context"},
+    "on": {"$ref": "#/$defs/day"},
+    "blind": {"type": "boolean", "description": "did not see what the other in the same role answered"},
+    "answer": {"$ref": "#/$defs/words"},
+    "why": {"type": ["string", "null"], "description": "null when it was not asked for"}}}},
+
+"earlier_version": {"type": ["object", "null"], "additionalProperties": false, "description": "what the version that READ could have read says",
+  "required": ["version", "holds", "says", "by", "on", "how"],
+  "properties": {
+    "version": {"$ref": "#/$defs/words", "description": "as it is named"},
+    "holds": {"type": "boolean", "description": "whether `wrong` holds against it too"},
+    "says": {"$ref": "#/$defs/words"},
+    "by": {"$ref": "#/$defs/words", "description": "who read it"},
+    "on": {"$ref": "#/$defs/day"},
+    "how": {"$ref": "#/$defs/words", "description": "where, and whether it was kept"}}},
+
+"quotation": {"type": "object", "additionalProperties": false, "required": ["text", "passage"],
+  "properties": {"text": {"$ref": "#/$defs/words", "description": "the words as they stand there"}, "passage": {"$ref": "#/$defs/words", "description": "E...#12"}}},
+
+"words": {"type": "string", "pattern": "\\S"},
+"day": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "a day, YYYY-MM-DD"},
+"pointer": {"type": ["string", "null"], "pattern": "^W[^/]+/(what_it_is|points|limits|about_others)/[0-9]+$", "description": "a statement of a card, W.../points/3"},
+"sha": {"type": ["string", "null"], "description": "SHA-256 of the words that were judged; null where there is no statement"},
+"kind": {"enum": ["uses", "measures", "supports", "goes_against", "narrows", "questions_measure", "fills_gap", "misdescribes", null], "description": "what each means: relate/kinds.py"},
+"near": {"enum": ["same", "close", "different", "unclear"]},
+"status": {"enum": ["confirmed", "not_confirmed"]},
+"missing": {"type": ["string", "null"], "pattern": "\\S", "description": "what is missing for `confirmed`; null when nothing is"},
+"note": {"type": ["string", "null"], "description": "shown with the answer"},
+"passages": {"type": "array", "items": {"$ref": "#/$defs/words"}},
+"some_passages": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/words"}},
+"two": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/words"}}
+}}

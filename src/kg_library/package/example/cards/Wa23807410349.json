@@ -1,0 +1,91 @@
+{
+ "work": "Wa23807410349",
+ "edition": "Ea23807410349",
+ "read": "whole",
+ "what_it_is": [
+  {
+   "text": "A made-up repetition of a trial of reading lamps.",
+   "kind": "what_it_is",
+   "whose": "own",
+   "party": null,
+   "evidence": [
+    {
+     "passage": "Ea23807410349#1",
+     "mode": "paraphrase",
+     "quote": null
+    }
+   ]
+  }
+ ],
+ "points": [
+  {
+   "text": "At 500 lux ninety readers stopped after 57 minutes under a warm reading lamp and after 56 under a cool one.",
+   "kind": "finding",
+   "whose": "own",
+   "party": null,
+   "evidence": [
+    {
+     "passage": "Ea23807410349#3",
+     "mode": "paraphrase",
+     "quote": null
+    },
+    {
+     "passage": "Ea23807410349#1",
+     "mode": "paraphrase",
+     "quote": null
+    }
+   ]
+  },
+  {
+   "text": "Choose the level of light first, the colour of a reading lamp by taste.",
+   "kind": "recommendation",
+   "whose": "own",
+   "party": null,
+   "evidence": [
+    {
+     "passage": "Ea23807410349#3",
+     "mode": "quote",
+     "quote": "We advise to look at the level of light on the page first, and to choose the colour by taste."
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "text": "All readers were younger than forty years.",
+   "kind": "limits",
+   "whose": "own",
+   "party": null,
+   "evidence": [
+    {
+     "passage": "Ea23807410349#3",
+     "mode": "quote",
+     "quote": "Our readers were all younger than forty years"
+    }
+   ]
+  }
+ ],
+ "about_others": [
+  {
+   "text": "In the trial of Example and Sample the readers could see the bulb.",
+   "kind": "about_others",
+   "whose": "own",
+   "party": null,
+   "evidence": [
+    {
+     "passage": "Ea23807410349#2",
+     "mode": "quote",
+     "quote": "In the trial of Example and Sample the readers could see the bulb."
+    }
+   ],
+   "relation": "differs_from",
+   "others": [
+    {
+     "name": "Example and Sample",
+     "mark": null
+    }
+   ]
+  }
+ ],
+ "limits_none_stated": false
+}

@@ -1,0 +1,2 @@
+      ?x j:description ?n ; j:readQuote ?read_quote ; j:readQuotePassage/j:id ?read_quote_passage ;
+         j:otherQuote ?other_quote ; j:otherQuotePassage/j:id ?other_quote_passage . BIND ("quotation" AS ?row)

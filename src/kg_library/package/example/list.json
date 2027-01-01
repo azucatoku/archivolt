@@ -1,0 +1,5 @@
+[
+ {"file": "texts/warm_light.txt", "with": ["--title", "Warm Light and the Tired Reader: A Trial in a Made-Up Library", "--authors", "Ada Example and Ben Sample", "--from", "made up for this example"]},
+ {"file": "texts/level_not_colour.txt", "with": ["--title", "It Is the Level, Not the Colour: Reading Lamps Measured Again", "--authors", "Cleo Invented", "--from", "made up for this example"]},
+ {"file": "texts/lampctl.md", "with": ["--title", "lampctl 1.2: setting a reading lamp from the command line", "--kind", "tool_doc", "--label", "lampctl 1.2", "--from", "made up for this example"]}
+]

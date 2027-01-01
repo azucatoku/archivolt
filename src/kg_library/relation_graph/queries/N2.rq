@@ -1,0 +1,14 @@
+# Which questions of a theme, or with a statement of one work, have answers that disagree, and what does each rest on?
+PREFIX j: <$B$judged#>
+SELECT * WHERE {
+  GRAPH <urn:x-arq:UnionGraph> {
+    {
+      {
+        { ?q j:theme $THEME$ } UNION { ?q ^j:question/^j:position/j:statement/j:ofWork/j:id $WORK$ }
+        #include placing.rqi
+      }
+      #include row.rqi
+    } UNION
+    #include read.rqi
+  }
+}

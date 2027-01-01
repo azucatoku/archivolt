@@ -1,0 +1,9 @@
+{
+ "title": "kg-library: a library of texts that says which passage shows what, for language models",
+ "upload_type": "software",
+ "description": "<p>A library of texts that says which passage shows what, made for a language model that works on somebody's question: commands and an MCP server to find words, open the passage behind a claim, and write down what an answer rests on. It calls no model and uses no network. No texts come with it, apart from three made-up ones to try it on.</p>",
+ "creators": [{"name": "azucatoku"}],
+ "license": "MIT",
+ "access_right": "open",
+ "keywords": ["provenance", "Model Context Protocol", "full-text search", "language models"]
+}

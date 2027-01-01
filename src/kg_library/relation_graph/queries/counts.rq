@@ -1,0 +1,10 @@
+# How many nodes of each sort the graph holds, for the export to set beside the lines of the files.
+PREFIX j: <$B$judged#>
+SELECT ?what (COUNT(DISTINCT ?node) AS ?n) WHERE {
+  GRAPH <urn:x-arq:UnionGraph> {
+    { ?node a ?class . OPTIONAL { ?node j:status ?status }
+      BIND (CONCAT(STRAFTER(STR(?class), "#"), IF(BOUND(?status), CONCAT(" ", ?status), "")) AS ?what) }
+    UNION { ?node j:readOn ?on . BIND ("read whole" AS ?what) }
+    UNION { ?node j:dateStatus ?status . BIND (CONCAT("date ", ?status) AS ?what) }
+  }
+} GROUP BY ?what

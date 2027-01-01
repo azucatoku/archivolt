@@ -1,0 +1,23 @@
+# How did this method do when measured by a party other than its makers? The works that ran it themselves, and the
+# authors they share with the work that made it, by confirmed person; equal names that nobody confirmed stand apart.
+PREFIX j: <$B$judged#>
+SELECT * WHERE {
+  GRAPH <urn:x-arq:UnionGraph> {
+    {
+      { ?w j:id $WORK$ . BIND (?w AS ?n) BIND ("asked" AS ?row) }
+      UNION {
+        VALUES ?k { "measures" }
+        ?n j:kind ?k ; j:other ?m ; j:reader ?w . ?m j:id $WORK$ . BIND ("measures" AS ?row)
+      } UNION {
+        VALUES ?k { "measures" }
+        ?r j:kind ?k ; j:other ?m ; j:reader ?w . ?m j:id $WORK$ .
+        { ?n j:wrote ?m , ?w . BIND ("shared author" AS ?row) }
+        UNION { ?n j:person ?p1 , ?p2 . ?p1 j:wrote ?m . ?p2 j:wrote ?w . FILTER (?p1 != ?p2) BIND ("same name" AS ?row) }
+      }
+      #include row.rqi
+      OPTIONAL { ?w j:authors ?authors } BIND (EXISTS { ?anyone j:wrote ?w } AS ?compared)
+      OPTIONAL { ?n j:name|j:person/j:name ?name } OPTIONAL { ?n j:basis|j:why ?basis }
+    } UNION
+    #include read.rqi
+  }
+}

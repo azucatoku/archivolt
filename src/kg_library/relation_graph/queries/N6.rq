@@ -1,0 +1,21 @@
+# Where does this method, data or measure come from, and who has taken it up? What the work takes over, who takes over
+# from it, and then the citations both ways between works without such a confirmed relation.
+PREFIX j: <$B$judged#>
+SELECT * WHERE {
+  GRAPH <urn:x-arq:UnionGraph> {
+    {
+      { ?w j:id $WORK$ . BIND (?w AS ?n) BIND ("asked" AS ?row) }
+      UNION { VALUES ?k { "uses" } ?n j:kind ?k ; j:reader/j:id $WORK$ ; j:other ?w . BIND ("takes from" AS ?row) }
+      UNION { VALUES ?k { "uses" } ?n j:kind ?k ; j:other/j:id $WORK$ ; j:reader ?w . BIND ("taken up by" AS ?row) }
+      UNION {
+        ?m j:id $WORK$ . ?n j:citing ?m ; j:cited ?w . BIND ("cites" AS ?row)
+        FILTER NOT EXISTS { ?r j:kind "uses" ; j:status "confirmed" ; j:reader ?m ; j:other ?w }
+      } UNION {
+        ?m j:id $WORK$ . ?n j:cited ?m ; j:citing ?w . BIND ("cited by" AS ?row)
+        FILTER NOT EXISTS { ?r j:kind "uses" ; j:status "confirmed" ; j:other ?m ; j:reader ?w }
+      }
+      #include row.rqi
+    } UNION
+    #include read.rqi
+  }
+}

@@ -1,0 +1,5 @@
+    # what every answer rests on, in one row: how many works were read whole, whether the one asked about was, and beside how many its card lay
+    { SELECT ("read" AS ?row) ?papers (COUNT(DISTINCT ?r) AS ?read_whole) (COUNT(DISTINCT ?self) AS ?was_read) (COUNT(DISTINCT ?by) AS ?lay_beside) WHERE {
+        ?lib j:papers ?papers .
+        OPTIONAL { ?r j:readOn ?on . OPTIONAL { ?r j:id $WORK$ . BIND (?r AS ?self) } OPTIONAL { ?r j:beside/j:id $WORK$ . BIND (?r AS ?by) } }
+    } GROUP BY ?papers }

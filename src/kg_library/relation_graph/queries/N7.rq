@@ -1,0 +1,34 @@
+# Do these results share authors, data or measures? The works behind the confirmed statements of a question, or behind a
+# statement and the results that support it or that it supports (?w and ?x), pair by pair.
+PREFIX j: <$B$judged#>
+SELECT * WHERE {
+  GRAPH <urn:x-arq:UnionGraph> {
+    {
+      { #include behind.rqi
+        BIND (?w AS ?n) BIND ("behind" AS ?row) }
+      UNION { #include behind.rqi
+        ?w j:readOn ?on . BIND (?w AS ?n) BIND ("behind, read" AS ?row) }
+      UNION {
+        #include behind.rqi
+        { SELECT DISTINCT (?w AS ?x) WHERE {
+          #include behind.rqi
+        } }
+        FILTER (STR(?w) < STR(?x)) ?x j:id ?other_work .
+        { ?n j:wrote ?w , ?x . BIND ("shared author" AS ?row) }
+        UNION { ?n j:person ?p1 , ?p2 . ?p1 j:wrote ?w . ?p2 j:wrote ?x . FILTER (?p1 != ?p2) BIND ("same name" AS ?row) }
+        UNION { VALUES ?k { "uses" "measures" }
+                ?r1 j:kind ?k ; j:reader ?w ; j:other ?n ; j:status ?st1 . ?r2 j:kind ?k ; j:reader ?x ; j:other ?n ; j:status ?st2 .
+                BIND (CONCAT("both ", ?k) AS ?row) BIND (IF(?st1 = "confirmed", ?st2, ?st1) AS ?both) }
+        UNION { VALUES ?k { "uses" "measures" }
+                { ?n j:reader ?w ; j:other ?x } UNION { ?n j:reader ?x ; j:other ?w } ?n j:kind ?k . BIND (CONCAT("one ", ?k) AS ?row) }
+        UNION { { ?n j:reader ?w ; j:other ?x } UNION { ?n j:reader ?x ; j:other ?w } VALUES ?near { "same" "close" } ?n j:sameData|j:sameMeasure ?near .
+                BIND ("set side by side" AS ?row) }
+      }
+      #include row.rqi
+      OPTIONAL { ?n j:title ?thing_title } OPTIONAL { ?n j:reader/j:id ?reader }
+      OPTIONAL { ?n j:name|j:person/j:name ?name } OPTIONAL { ?n j:basis|j:why ?basis }
+      BIND (EXISTS { ?anyone j:wrote ?w } AS ?compared)
+    } UNION
+    #include read.rqi
+  }
+}

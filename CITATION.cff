@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "kg-library: a library of texts that says which passage shows what, for language models"
+authors:
+  - name: azucatoku
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/azucatoku/kg-library"
+keywords:
+  - provenance
+  - Model Context Protocol
+  - full-text search
+  - language models

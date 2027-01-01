@@ -1,0 +1,4 @@
+    # what is told of a description held against the original
+    OPTIONAL { ?n j:verdict ?verdict } OPTIONAL { ?n j:why ?why } OPTIONAL { ?n j:note ?note }
+    OPTIONAL { ?n j:doubted ?doubted } OPTIONAL { ?n j:defendedBy ?defender } OPTIONAL { ?n j:reviewedBy ?reviewer }
+    OPTIONAL { ?n j:earlierVersion ?earlier ; j:earlierHolds ?earlier_holds ; j:earlierSays ?earlier_says ; j:earlierBy ?earlier_by }

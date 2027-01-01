@@ -1,0 +1,2 @@
+      ?p j:question ?q ; j:number ?number ; j:position ?position ; j:holdsWhen ?holds_when . ?q j:id ?question ; j:question ?asks ; j:theme ?theme .
+      ?n j:position ?p ; j:statement/j:ofWork ?w . BIND ("placing" AS ?row)

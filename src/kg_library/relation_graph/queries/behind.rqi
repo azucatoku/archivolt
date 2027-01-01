@@ -1,0 +1,6 @@
+        { SELECT DISTINCT ?w WHERE {
+          { ?q j:id $QUESTION$ . ?pl j:position/j:question ?q ; j:status "confirmed" ; j:statement/j:ofWork ?w }
+          UNION { ?st j:id $STATEMENT$ ; j:ofWork ?w }
+          UNION { VALUES ?k { "supports" }
+                  ?r j:kind ?k ; j:status "confirmed" ; j:fromStatement|j:toStatement ?st ; j:reader|j:other ?w . ?st j:id $STATEMENT$ }
+        } }

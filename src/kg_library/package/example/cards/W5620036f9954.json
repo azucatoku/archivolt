@@ -1,0 +1,52 @@
+{
+ "work": "W5620036f9954",
+ "edition": "E5620036f9954",
+ "read": "whole",
+ "what_it_is": [
+  {
+   "text": "The page of a made-up tool that sets a reading lamp.",
+   "kind": "what_it_is",
+   "whose": "own",
+   "party": null,
+   "evidence": [
+    {
+     "passage": "E5620036f9954#1",
+     "mode": "paraphrase",
+     "quote": null
+    }
+   ]
+  }
+ ],
+ "points": [
+  {
+   "text": "lampctl takes levels from 100 to 1000 lux and refuses any other value with an error.",
+   "kind": "requirement",
+   "whose": "own",
+   "party": null,
+   "evidence": [
+    {
+     "passage": "E5620036f9954#2",
+     "mode": "quote",
+     "quote": "Levels from 100 to 1000 are accepted, and any other value is refused with an error."
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "text": "lampctl does not measure: a wrong height gives a wrong level.",
+   "kind": "limits",
+   "whose": "own",
+   "party": null,
+   "evidence": [
+    {
+     "passage": "E5620036f9954#3",
+     "mode": "quote",
+     "quote": "a wrong height gives a wrong level"
+    }
+   ]
+  }
+ ],
+ "about_others": [],
+ "limits_none_stated": false
+}

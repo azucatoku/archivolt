@@ -1,0 +1,20 @@
+Warm Light and the Tired Reader: A Trial in a Made-Up Library
+
+Ada Example and Ben Sample
+The Invented Institute of Lamps
+
+Abstract
+
+We asked whether the colour of a reading lamp changes how long people can read before they feel tired. Forty readers of an invented library read in the evening under a warm reading lamp (2700 K) and under a cool one (5000 K), one week each. Under the warm lamp they read for 62 minutes before they said that their eyes were tired, under the cool lamp for 48 minutes.
+
+1 Method
+
+Every reader sat at the same desk, with the same reading lamp at the same height of 45 cm, and only the bulb was changed between the weeks. The light on the page was 500 lux with both bulbs. The readers chose their own books. They pressed a button when their eyes felt tired, and the time until then was counted. Half of them began with the warm bulb and half with the cool one.
+
+2 Results
+
+With the warm bulb the forty readers read for 62 minutes on average before they pressed the button, with the cool bulb for 48 minutes. The difference was larger for readers over sixty years of age, who read for 21 minutes longer under the warm bulb. Nobody read for less time under the warm bulb than under the cool one.
+
+3 Limitations
+
+All readings took place in the evening, between seven and ten. We did not test the lamps in daylight. The readers could see which bulb was in the lamp, so that what they expected of it may have played a part.

@@ -1,0 +1,70 @@
+{
+ "work": "W08d23c675d40",
+ "edition": "E08d23c675d40",
+ "read": "whole",
+ "what_it_is": [
+  {
+   "text": "A made-up trial of warm and cool reading lamps.",
+   "kind": "what_it_is",
+   "whose": "own",
+   "party": null,
+   "evidence": [
+    {
+     "passage": "E08d23c675d40#1",
+     "mode": "paraphrase",
+     "quote": null
+    }
+   ]
+  }
+ ],
+ "points": [
+  {
+   "text": "Under a warm reading lamp (2700 K) forty readers read for 62 minutes before their eyes felt tired, under a cool one (5000 K) for 48 minutes, at 500 lux in the evening.",
+   "kind": "finding",
+   "whose": "own",
+   "party": null,
+   "evidence": [
+    {
+     "passage": "E08d23c675d40#1",
+     "mode": "quote",
+     "quote": "Under the warm lamp they read for 62 minutes before they said that their eyes were tired, under the cool lamp for 48 minutes."
+    },
+    {
+     "passage": "E08d23c675d40#2",
+     "mode": "paraphrase",
+     "quote": null
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "text": "The lamps were not tested in daylight.",
+   "kind": "limits",
+   "whose": "own",
+   "party": null,
+   "evidence": [
+    {
+     "passage": "E08d23c675d40#4",
+     "mode": "quote",
+     "quote": "We did not test the lamps in daylight."
+    }
+   ]
+  },
+  {
+   "text": "The readers could see which bulb was in the lamp.",
+   "kind": "limits",
+   "whose": "own",
+   "party": null,
+   "evidence": [
+    {
+     "passage": "E08d23c675d40#4",
+     "mode": "quote",
+     "quote": "The readers could see which bulb was in the lamp"
+    }
+   ]
+  }
+ ],
+ "about_others": [],
+ "limits_none_stated": false
+}

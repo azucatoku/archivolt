@@ -1,0 +1,14 @@
+    # what is told of every row: ?n is the thing found, ?w the work it is shown with
+    ?w j:id ?work ; j:title ?title .
+    OPTIONAL { ?w j:dateStatus ?date_status } OPTIONAL { ?w j:firstPublic ?month } OPTIONAL { ?w j:heldYear ?held }
+    OPTIONAL { ?w j:version ?version }
+    OPTIONAL { ?n j:id ?id } OPTIONAL { ?n j:kind ?kind } OPTIONAL { ?n j:status ?status }
+    OPTIONAL { ?n j:missing ?missing } OPTIONAL { ?n j:judgedBy ?judge } OPTIONAL { ?n j:how ?how }
+    OPTIONAL { ?n j:proposedAs ?proposed } OPTIONAL { ?n j:sameTask ?task } OPTIONAL { ?n j:sameData ?data }
+    OPTIONAL { ?n j:sameMeasure ?measure }
+    OPTIONAL { ?n j:fromStatement ?f . ?f j:id ?from ; j:text ?from_text }
+    OPTIONAL { ?n j:toStatement ?t . ?t j:id ?to ; j:text ?to_text ; j:passage/j:id ?to_passage }
+    OPTIONAL { ?n j:statement ?s . ?s j:id ?statement }
+    OPTIONAL { ?n j:text|j:statement/j:text ?text } OPTIONAL { ?n j:whose|j:statement/j:whose ?whose }
+    OPTIONAL { ?n j:party|j:statement/j:party ?party }
+    OPTIONAL { ?n j:passage/j:id|j:statement/j:passage/j:id ?passage }
