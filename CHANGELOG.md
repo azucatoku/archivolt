@@ -1,6 +1,6 @@
 # Changes
 
-## 0.1.0 (not out yet)
+## 0.1.0 (2027-01-01)
 
 The first version.
 
